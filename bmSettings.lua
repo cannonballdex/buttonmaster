@@ -13,7 +13,7 @@ BMSettings.CharConfig            = string.format("%s_%s", mq.TLO.EverQuest.Serve
 BMSettings.Constants             = {}
 
 BMSettings.Globals               = {}
-BMSettings.Globals.Version       = 7
+BMSettings.Globals.Version       = 8
 BMSettings.Globals.CustomThemes  = {}
 
 BMSettings.Constants.TimerTypes  = {
@@ -360,11 +360,52 @@ function BMSettings:ConvertToLatestConfigVersion()
             btnUtils.Output("\atUpgraded to \amv%d\at!", BMSettings.Globals.Version)
         end
     end
+
+    -- version 8
+    -- hotbar windows are now identified by ###ButtonMaster_<id> instead of their title
+    if (self.settings.Version or 0) < 8 then
+        mq.pickle(mq.configDir .. "/ButtonMaster-v7-" .. os.date("%m-%d-%y-%H-%M-%S") .. ".lua", self.settings)
+        needsSave = true
+        newSettings = self.settings
+        newSettings.Version = 8
+
+        for _, curCharData in pairs(newSettings.Characters or {}) do
+            for _, windowData in ipairs(curCharData.Windows or {}) do
+                windowData.MigrateWindowId = true
+            end
+        end
+
+        if needsSave then
+            self.settings = newSettings
+            self:SaveSettings(true)
+            btnUtils.Output("\atUpgraded to \amv%d\at!", BMSettings.Globals.Version)
+        end
+    end
 end
 
 function BMSettings:InvalidateButtonCache()
     for _, button in pairs(self.settings.Buttons) do
         button.CachedLabel = nil
+    end
+end
+
+-- Older Delete Set left nil holes in window set lists, which hid every set after the hole.
+function BMSettings:CompactWindowSets()
+    for _, charConfig in pairs(self.settings.Characters or {}) do
+        for _, windowData in pairs(charConfig.Windows or {}) do
+            if type(windowData.Sets) == 'table' then
+                local keys = {}
+                for key, _ in pairs(windowData.Sets) do
+                    if type(key) == 'number' then table.insert(keys, key) end
+                end
+                table.sort(keys)
+                local compacted = {}
+                for _, key in ipairs(keys) do
+                    table.insert(compacted, windowData.Sets[key])
+                end
+                windowData.Sets = compacted
+            end
+        end
     end
 end
 
@@ -417,6 +458,8 @@ function BMSettings:LoadSettings()
 
     -- if we need to upgrade anyway then bail after the load.
     if self:NeedUpgrade() then return false end
+
+    self:CompactWindowSets()
 
     self.settings.Characters[self.CharConfig] = self.settings.Characters[self.CharConfig] or {}
     self.settings.Characters[self.CharConfig].Windows = self.settings.Characters[self.CharConfig].Windows or

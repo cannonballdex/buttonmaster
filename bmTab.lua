@@ -146,7 +146,11 @@ function BMTab:Render()
             tabFlags = bit32.bor(tabFlags, ImGuiTabItemFlags.SetSelected)
         end
 
+        -- green label on the active tab so it stands out from the white ones.
+        local isActive = label == self.selectedLabel
+        if isActive then ImGui.PushStyleColor(ImGuiCol.Text, 0.2, 1.0, 0.2, 1.0) end
         local open = ImGui.BeginTabItem(label .. '###bmtab_' .. self.id .. '_' .. idx, nil, tabFlags)
+        if isActive then ImGui.PopStyleColor() end
         if open then
             self.selectedLabel = label
             ImGui.EndTabItem()
