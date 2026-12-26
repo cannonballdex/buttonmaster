@@ -2,6 +2,7 @@
     Resurrected and Updated since 1/2024 By: Derple
 
     Original Version: Created by Special.Ed
+    Also worked on by: cannonballdex
     Shout out to the homies:
         Lads
         Dannuic (my on again off again thing)
@@ -120,7 +121,7 @@ local function Setup()
     end
 
     BMEditPopup:CloseEditPopup()
-    btnUtils.Output('\ayButton Master v%s by (\a-to_O\ay) Derple, Special.Ed (\a-to_O\ay) - \atLoaded!', version)
+    btnUtils.Output('\ayButton Master v%s by (\a-to_O\ay) Special.Ed, Derple, cannonballdex (\a-to_O\ay) - \atLoaded!', version)
 end
 
 local args = ... or ""
