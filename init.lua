@@ -2,7 +2,7 @@
     Resurrected and Updated since 1/2024 By: Derple
 
     Original Version: Created by Special.Ed
-    Also worked on by: cannonballdex
+    Also worked on by: cannonballdex, fuddles
     Shout out to the homies:
         Lads
         Dannuic (my on again off again thing)
